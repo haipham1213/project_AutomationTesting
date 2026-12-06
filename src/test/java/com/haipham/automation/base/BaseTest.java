@@ -5,7 +5,6 @@ import com.haipham.automation.config.ConfigReader;
 import com.haipham.automation.driver.DriverManager;
 import com.haipham.automation.models.User;
 import com.haipham.automation.utils.TestDataFactory;
-import io.qameta.allure.Allure;
 import io.restassured.response.Response;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -57,7 +56,6 @@ public abstract class BaseTest {
             throw new IllegalStateException("Test setup failed, could not create user via API: " + response.asString());
         }
         registerForCleanUp(user);
-        Allure.parameter("Test user", user.getEmail());
         log.info("Created test user {} via API", user.getEmail());
         return user;
     }
