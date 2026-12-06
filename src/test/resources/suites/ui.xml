@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="UI" verbose="1">
+    <listeners>
+        <listener class-name="com.haipham.automation.listeners.TestListener"/>
+        <listener class-name="com.haipham.automation.listeners.RetryTransformer"/>
+    </listeners>
+
+    <!-- One browser per thread; classes run in parallel, methods of one class run in order -->
+    <test name="UI tests" parallel="classes" thread-count="3">
+        <packages>
+            <package name="com.haipham.automation.tests.ui"/>
+        </packages>
+    </test>
+</suite>

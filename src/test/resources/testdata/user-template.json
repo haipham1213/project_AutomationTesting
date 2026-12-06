@@ -1,0 +1,17 @@
+{
+  "title": "Mr",
+  "password": "Auto@12345",
+  "birthDay": "15",
+  "birthMonth": "6",
+  "birthYear": "1999",
+  "firstName": "Hai",
+  "lastName": "Pham",
+  "company": "QA Automation Lab",
+  "address1": "123 Nguyen Hue Street",
+  "address2": "District 1",
+  "country": "Canada",
+  "state": "Ontario",
+  "city": "Toronto",
+  "zipcode": "70000",
+  "mobileNumber": "0901234567"
+}

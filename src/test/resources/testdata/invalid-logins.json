@@ -1,0 +1,14 @@
+[
+  {
+    "description": "Unregistered e-mail",
+    "email": "not.registered.user@example.com",
+    "password": "Auto@12345",
+    "expectedError": "Your email or password is incorrect!"
+  },
+  {
+    "description": "Wrong password for an unknown user",
+    "email": "qa.wrong.password@example.com",
+    "password": "wrong-password",
+    "expectedError": "Your email or password is incorrect!"
+  }
+]

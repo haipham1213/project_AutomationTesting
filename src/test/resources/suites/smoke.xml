@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Smoke" verbose="1">
+    <listeners>
+        <listener class-name="com.haipham.automation.listeners.TestListener"/>
+        <listener class-name="com.haipham.automation.listeners.RetryTransformer"/>
+    </listeners>
+
+    <test name="Smoke">
+        <classes>
+            <class name="com.haipham.automation.tests.api.ProductApiTest">
+                <methods><include name="getAllProducts"/></methods>
+            </class>
+            <class name="com.haipham.automation.tests.ui.LoginTest">
+                <methods><include name="loginWithValidCredentials"/></methods>
+            </class>
+            <class name="com.haipham.automation.tests.ui.CheckoutTest"/>
+        </classes>
+    </test>
+</suite>

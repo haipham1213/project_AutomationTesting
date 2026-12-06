@@ -1,209 +1,152 @@
-# Project_AT — Automation Testing for PLT E-Learning
+# UI & API Test Automation Framework — Automation Exercise
 
-## Giới thiệu
+![Automation Tests](https://github.com/haipham1213/project_AutomationTesting/actions/workflows/tests.yml/badge.svg)
+![Java](https://img.shields.io/badge/Java-17-orange)
+![Selenium](https://img.shields.io/badge/Selenium-4.27-43B02A)
+![TestNG](https://img.shields.io/badge/TestNG-7.10-red)
+![RestAssured](https://img.shields.io/badge/RestAssured-5.5-blue)
+![Allure](https://img.shields.io/badge/Report-Allure-yellow)
 
-Đây là dự án kiểm thử tự động cho nền tảng học trực tuyến PLT E-Learning, truy cập tại địa chỉ https://elearning.plt.pro.vn. Dự án được xây dựng bằng Java, sử dụng Selenium WebDriver để điều khiển trình duyệt và TestNG làm framework tổ chức và thực thi các ca kiểm thử.
+End-to-end test automation framework for the e-commerce demo site
+[automationexercise.com](https://automationexercise.com), covering both the **web UI** (Selenium) and the
+**REST API** (RestAssured), built with the **Page Object Model** and running on **GitHub Actions**.
 
-Kiến trúc dự án tuân theo mô hình Page Object Model (POM), trong đó mỗi trang giao diện được đóng gói thành một class riêng biệt. Cách tổ chức này giúp tách biệt rõ ràng giữa logic điều hướng giao diện và logic kiểm thử, từ đó dễ bảo trì và mở rộng khi hệ thống thay đổi.
-
----
-
-## Phạm vi kiểm thử
-
-Dự án tập trung vào hai luồng nghiệp vụ chính của hệ thống:
-
-**Luồng quản lý khóa học (dành cho Admin):** Kiểm thử chức năng tạo khóa học mới và cập nhật nội dung chương, bài học thông qua giao diện quản trị.
-
-**Luồng giao diện học viên:** Kiểm thử trải nghiệm người dùng khi duyệt khóa học, xem nội dung chương và bài học, so sánh dữ liệu hiển thị với kết quả kỳ vọng, và phát video bài giảng.
+📊 **Live test report:** https://haipham1213.github.io/project_AutomationTesting/
 
 ---
 
-## Công nghệ sử dụng
+## Highlights
 
-| Thành phần | Phiên bản |
+| Area | What is implemented |
 |---|---|
-| Java | SE 23 |
-| Selenium WebDriver | 3.5.3 |
-| TestNG | 7.11.0 |
-| json-simple | 1.1.1 |
-| SLF4J API | 2.0.13 |
-| SLF4J Simple | 2.0.13 |
-| ChromeDriver | Đính kèm trong thư mục driver/ |
-| Môi trường phát triển | Eclipse IDE |
+| Design pattern | Page Object Model + reusable `HeaderComponent`, `BasePage` wrapping every Selenium action |
+| Stability | Explicit waits only (no `Thread.sleep`), stable `data-qa` / id / CSS locators, ad blocking, retry for flaky runs |
+| Data-driven | TestNG `@DataProvider` fed from JSON files (Jackson) |
+| UI + API hybrid | Test users are created/deleted **through the API** before/after UI tests; UI search & product data are **cross-checked against the API** |
+| Parallel | Thread-safe `ThreadLocal<WebDriver>`; UI classes and API methods run in parallel |
+| Cross-browser | Chrome, Firefox, Edge — headless or headed — chosen at runtime |
+| Reporting | Allure report with steps, severity, request/response logs and **screenshot + page source on failure** |
+| CI/CD | GitHub Actions on every push, PR and daily schedule; report published to GitHub Pages with history trend |
+| Configuration | `config.properties` overridable by `-D` system properties or environment variables; no secrets in code |
 
----
+## Tech stack
 
-## Cấu trúc dự án
+Java 17 · Maven · Selenium 4 (Selenium Manager) · TestNG · RestAssured · Jackson · Allure · Log4j2 · GitHub Actions
 
-```
-Project_AT/
-├── driver/
-│   └── chromedriver.exe
-├── Json_img/
-│   ├── taokhoahoc.json
-│   ├── thembaihoc.json
-│   ├── danhsach_khoahoc.json
-│   ├── diendan.json
-│   ├── themsinhvien.json
-│   └── images.jpg (và các ảnh khác)
-├── src/
-│   ├── pages/
-│   │   ├── LoginPage.java
-│   │   ├── LoginPageUser.java
-│   │   ├── CoursePage.java
-│   │   └── LearningPage.java
-│   └── TestNG/
-│       ├── Them_CapNhatKhoaHoc.java
-│       └── Giao_Dien_Hoc_Vien.java
-├── testng.xml
-├── .classpath
-└── .project
+## Architecture
+
+```mermaid
+flowchart LR
+    T[Tests<br/>tests/ui, tests/api] --> P[Page Objects<br/>pages/*]
+    T --> A[API clients<br/>api/*]
+    T --> D[Test data<br/>JSON + DataProviders]
+    P --> B[BasePage<br/>explicit waits]
+    B --> DM[DriverManager<br/>ThreadLocal]
+    DM --> DF[DriverFactory<br/>Chrome / Firefox / Edge]
+    A --> RA[RestAssured + Allure filter]
+    C[ConfigReader] -.-> DF
+    C -.-> A
+    L[Listeners<br/>screenshot, retry, logging] -.-> T
 ```
 
-Thư mục `pages/` chứa các Page Object Class, mỗi class tương ứng với một trang trên hệ thống. Thư mục `TestNG/` chứa các class kiểm thử thực thi các ca kiểm thử theo kịch bản. Dữ liệu đầu vào được đặt trong `Json_img/` dưới dạng file JSON, tách biệt hoàn toàn với mã nguồn.
+```
+src/test/java/com/haipham/automation
+├── config/          ConfigReader (system property > env variable > config.properties)
+├── driver/          DriverFactory, DriverManager (ThreadLocal), BrowserType
+├── pages/           BasePage + one class per page (Login, Signup, Products, Cart, Checkout, Payment, ContactUs, ...)
+│   └── components/  HeaderComponent (navigation bar shared by all pages)
+├── api/             ApiClient (base spec) + ProductApi, AccountApi
+├── models/          User, PaymentCard, CartItem, Product, ...
+├── utils/           JsonDataReader, TestDataFactory, PriceUtils, ResourceUtils
+├── dataproviders/   TestNG data providers reading JSON
+├── listeners/       TestListener (logs + Allure attachments), RetryAnalyzer, RetryTransformer
+├── base/            BaseTest (browser lifecycle + API-created test users)
+└── tests/
+    ├── ui/          LoginTest, RegisterTest, ProductTest, CartTest, CheckoutTest, ContactUsTest
+    └── api/         ProductApiTest, AccountApiTest
 
----
+src/test/resources
+├── config.properties, log4j2.xml, allure.properties
+├── testdata/        user-template.json, invalid-logins.json, search-keywords.json, payment-card.json, ...
+├── files/           file used by the upload test
+└── suites/          regression.xml, ui.xml, api.xml, smoke.xml
+```
 
-## Mô tả các ca kiểm thử
+## Test coverage
 
-### Module 1: Thêm và cập nhật khóa học
+**UI (15 test methods, 19 runs with data sets)**
 
-File thực thi: `src/TestNG/Them_CapNhatKhoaHoc.java`
+| Feature | Scenarios |
+|---|---|
+| Login | valid login · invalid credentials (data-driven) · logout |
+| Register | full registration → account deleted (E2E) · e-mail already registered |
+| Products | product list vs API · search results vs API (data-driven) · product detail vs API · open detail by URL |
+| Cart | add 2 products (price × qty = total) · quantity from detail page · remove product · guest checkout blocked |
+| Checkout | login → add to cart → verify delivery address → pay by card → order confirmed (E2E) |
+| Contact us | submit form with file upload + browser confirm dialog |
 
-Tài khoản sử dụng: Admin (`test.pltsolutions@gmail.com`)
+**API (11 test methods, 14 runs)**
 
-**TC2 (priority = 1) — Tạo khóa học mới**
+| Endpoint | Scenarios |
+|---|---|
+| `/productsList`, `/brandsList` | GET returns valid data · POST/PUT return 405 |
+| `/searchProduct` | search keywords (data-driven) · missing parameter returns 400 |
+| `/createAccount` → `/getUserDetailByEmail` → `/verifyLogin` → `/updateAccount` → `/deleteAccount` | full account lifecycle (CRUD) |
+| `/verifyLogin`, `/getUserDetailByEmail` | unknown user 404 · missing e-mail 400 · DELETE 405 |
 
-Ca kiểm thử này mô phỏng luồng một người quản trị tạo một khóa học hoàn chỉnh: đăng nhập vào hệ thống, điều hướng đến menu Khóa học, mở form thêm mới, tải ảnh bìa lên thông qua hộp thoại file của hệ điều hành (dùng Robot API), nhập tên và mô tả khóa học lấy từ file `taokhoahoc.json`, sau đó lưu và xác nhận. Quy trình lặp lại cho tất cả bộ dữ liệu có trong file JSON.
+## How to run
 
-**TC1 (priority = 2) — Cập nhật nội dung khóa học**
-
-Ca kiểm thử này thực hiện sau TC2. Nó chọn khóa học "Database_nhom3" từ danh sách, mở tab Nội dung, vào chế độ chỉnh sửa, rồi cập nhật tiêu đề và mô tả của từng chương và bài học theo dữ liệu trong file `thembaihoc.json`. Sau mỗi lần cập nhật, hệ thống sẽ lưu và xác nhận thay đổi.
-
----
-
-### Module 2: Giao diện học viên
-
-File thực thi: `src/TestNG/Giao_Dien_Hoc_Vien.java`
-
-Tài khoản sử dụng: Học viên (`test1.pltsolutions@gmail.com`)
-
-**TC1 (priority = 1) — Duyệt toàn bộ khóa học**
-
-Sau khi đăng nhập, học viên chọn khóa học "Lập trình Web cơ bản" và duyệt qua toàn bộ 6 chương với tổng cộng 36 bài học. Ca kiểm thử xác nhận rằng tất cả các bài học có thể được click và hiển thị bình thường.
-
-**TC2 (priority = 2) — Kiểm tra tên chương**
-
-So sánh tên hiển thị của từng chương trên giao diện với danh sách kỳ vọng. Kết quả của từng chương được in ra console dưới dạng KHOP hoặc KHONG KHOP kèm giá trị thực tế.
-
-Danh sách kỳ vọng:
-- Chuong 1: HTML co ban
-- Chuong 2: CSS va thiet ke giao dien
-- Chuong 3: JavaScript can ban
-- Chuong 4: JavaScript nang cao
-- Chuong 5: Responsive Website
-- Chuong 6: Du an mini Website ca nhan
-
-**TC3 (priority = 3) — Kiểm tra mô tả chương**
-
-Tương tự TC2 nhưng áp dụng cho phần mô tả của mỗi chương. Đảm bảo nội dung giải thích mục tiêu học tập được hiển thị đúng với dữ liệu đã nhập.
-
-**TC4 (priority = 4) — Kiểm tra tên bài học**
-
-Duyệt qua tất cả bài học trong 6 chương và so sánh tên từng bài với danh sách kỳ vọng. Chương 1 có 9 bài, các chương còn lại có từ 3 đến 8 bài tùy theo cấu trúc khóa học.
-
-**TC5 (priority = 5) — Kiểm tra mô tả bài học và phát video**
-
-Điều hướng sang một khóa học khác, mở các bài học trong chương 1 và chương 2, so sánh nội dung mô tả bài học với dữ liệu kỳ vọng. Sau đó, ca kiểm thử chuyển focus vào iframe chứa video YouTube và thực hiện click vào nút phát để xác nhận chức năng phát video hoạt động bình thường.
-
----
-
-## Cài đặt và chạy
-
-### Yêu cầu ban đầu
-
-- Java JDK 23 trở lên
-- Eclipse IDE (đã cài plugin TestNG for Eclipse)
-- Google Chrome với phiên bản tương thích với `chromedriver.exe` đính kèm
-
-### Các bước thiết lập
-
-**Bước 1 — Clone dự án**
+Requirements: **JDK 17+**, **Maven 3.9+**, and Chrome/Firefox/Edge installed. Drivers are downloaded automatically.
 
 ```bash
-git clone https://github.com/haipham1213/project_AutomationTesting.git
+# Everything (API + UI) on Chrome
+mvn clean test
+
+# Choose a suite: regression | ui | api | smoke
+mvn clean test -Dsuite=api
+
+# Choose a browser and headless mode
+mvn clean test -Dsuite=ui -Dbrowser=firefox -Dheadless=true
 ```
 
-**Bước 2 — Import vào Eclipse**
+Open the Allure report locally:
 
-Mở Eclipse, vào File > Import > Existing Projects into Workspace, trỏ đến thư mục vừa clone về và nhấn Finish.
-
-**Bước 3 — Thêm thư viện JAR**
-
-Tải các file JAR sau về máy và thêm vào Build Path của project (chuột phải vào project > Properties > Java Build Path > Add External JARs):
-
-| File JAR | Nguồn tải |
-|---|---|
-| selenium-server-standalone-3.5.3.jar | https://github.com/SeleniumHQ/selenium/releases |
-| testng-7.11.0.jar | https://mvnrepository.com/artifact/org.testng/testng |
-| json-simple-1.1.1.jar | https://mvnrepository.com/artifact/com.googlecode.json-simple/json-simple |
-| slf4j-api-2.0.13.jar | https://mvnrepository.com/artifact/org.slf4j/slf4j-api |
-| slf4j-simple-2.0.13.jar | https://mvnrepository.com/artifact/org.slf4j/slf4j-simple |
-
-Sau khi thêm JAR, cập nhật lại file `.classpath` nếu đường dẫn thư mục trên máy bạn khác với cấu hình mặc định.
-
-**Bước 4 — Cập nhật đường dẫn ChromeDriver**
-
-Trong cả hai file test, kiểm tra và sửa dòng sau cho phù hợp với vị trí thực tế trên máy:
-
-```java
-System.setProperty("webdriver.chrome.driver", "D:\\Project_AT\\driver\\chromedriver.exe");
+```bash
+mvn allure:serve
 ```
 
-**Bước 5 — Chuẩn bị dữ liệu test**
+Logs are written to the console and to `target/logs/test-run.log`.
 
-File JSON dữ liệu đã có sẵn trong thư mục `Json_img/`. Tuy nhiên, trong code đang trỏ đường dẫn tuyệt đối (ví dụ `D:\taokhoahoc.json`), nên bạn cần cập nhật lại đường dẫn trong các file test hoặc sao chép file JSON sang vị trí tương ứng.
+### Configuration
 
-Cấu trúc file `taokhoahoc.json`:
+All settings live in `src/test/resources/config.properties` and can be overridden without editing the file:
 
-```json
-[
-  {
-    "ten_khoahoc": "Tên khóa học",
-    "mota_khoahoc": "Mô tả khóa học"
-  }
-]
-```
+| Key | Default | Override example |
+|---|---|---|
+| `browser` | `chrome` | `-Dbrowser=edge` or `BROWSER=edge` |
+| `headless` | `false` | `-Dheadless=true` |
+| `explicit.wait` | `15` (s) | `-Dexplicit.wait=20` |
+| `retry.count` | `1` | `-Dretry.count=0` |
+| `base.url` / `api.base.url` | automationexercise.com | point to another environment |
 
-Cấu trúc file `thembaihoc.json`:
+## Continuous integration
 
-```json
-[
-  {
-    "tieude_chuong": "Tiêu đề chương",
-    "mota_chuong": "Mô tả chương",
-    "tieude_bai": "Tiêu đề bài học",
-    "mota_bai": "Mô tả bài học"
-  }
-]
-```
+`.github/workflows/tests.yml` runs on every push to `main`, on pull requests, every day at 08:00 (UTC+7) and on demand:
 
-**Bước 6 — Chạy kiểm thử**
+1. **API tests** job
+2. **UI tests** job — matrix on **Chrome** and **Firefox** (headless), in parallel
+3. **Report** job — merges all results, keeps the history trend and publishes the Allure report to **GitHub Pages**
 
-Chuột phải vào file `Them_CapNhatKhoaHoc.java` hoặc `Giao_Dien_Hoc_Vien.java`, chọn Run As > TestNG Test để chạy từng module riêng lẻ. Có thể chạy toàn bộ suite qua file `testng.xml` bằng cách chuột phải > Run As > TestNG Suite.
+> First-time setup: after the first run on `main`, go to **Settings → Pages** and set the source to the `gh-pages` branch.
 
----
+## Design decisions
 
-## Lưu ý khi sử dụng
+- **API for test setup.** UI tests that need an account create it with `POST /api/createAccount` and delete it afterwards. Tests are faster, independent of each other and safe to run in parallel.
+- **API as test oracle.** Product list, search results and product details on the UI are compared with the API response instead of hard-coded expected values.
+- **Screenshots at the right moment.** Failure evidence is captured in `IInvokedMethodListener.afterInvocation`, right after the test method and before `@AfterMethod` closes the browser.
+- **Ads blocked at DNS level.** The site shows Google ads that can cover elements; ad hosts are mapped to `127.0.0.1` in the browser options.
 
-Các đường dẫn tuyệt đối được hard-code trong mã nguồn (đường dẫn ChromeDriver, file JSON, ảnh bìa) cần được cập nhật lại cho phù hợp với môi trường máy cục bộ trước khi chạy.
+## Project history
 
-Phiên bản ChromeDriver phải khớp với phiên bản Google Chrome đang cài trên máy. Nếu Chrome được cập nhật tự động, có thể cần tải lại ChromeDriver tương ứng tại https://chromedriver.chromium.org/downloads.
-
-Các ca kiểm thử trong cùng một file chạy tuần tự theo thứ tự `priority` và có sự phụ thuộc lẫn nhau về trạng thái UI. Ví dụ, TC1 trong `Them_CapNhatKhoaHoc.java` phải chạy sau TC2 vì nó thao tác trên dữ liệu vừa được tạo.
-
----
-
-## Thông tin dự án
-
-Dự án được thực hiện trong khuôn khổ thực tập tại PLT Solutions, phục vụ mục đích học tập và áp dụng kiểm thử tự động vào sản phẩm thực tế.
+Version 1 of this repository was a Selenium 3 + TestNG project for an internal e-learning platform (Eclipse project,
+XPath locators, local paths). Version 2 is a full rewrite into a Maven framework with the practices above.

@@ -1,0 +1,7 @@
+{
+  "name": "Hai Pham",
+  "email": "qa.contact@example.com",
+  "subject": "Automation test - contact form",
+  "message": "This message was sent by an automated Selenium test.",
+  "attachment": "files/sample-upload.txt"
+}
