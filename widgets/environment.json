@@ -1,1 +1,1 @@
-[{"values":["https://automationexercise.com"],"name":"Base.URL"},{"values":["chrome, firefox (headless)"],"name":"Browsers"},{"values":["push"],"name":"Trigger"},{"values":["e31a84f053bb172e5945a5c5f1bcf2b2c4e5abc6"],"name":"Commit"}]
+[{"values":["https://automationexercise.com"],"name":"Base.URL"},{"values":["chrome, firefox (headless)"],"name":"Browsers"},{"values":["schedule"],"name":"Trigger"},{"values":["e31a84f053bb172e5945a5c5f1bcf2b2c4e5abc6"],"name":"Commit"}]
